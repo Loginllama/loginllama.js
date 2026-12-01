@@ -309,7 +309,8 @@ try {
     // No IP available - pass { ipAddress } or { request } explicitly
     // or use middleware()
   }
-  // Consider failing open on errors to avoid blocking legitimate users
+  // Anything else is a real error, such as a bad API key. Let it reach
+  // your error handler instead of treating it as a successful check.
 }
 ```
 
