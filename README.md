@@ -39,22 +39,22 @@ const loginllama = new LoginLlama({
 app.use(loginllama.middleware());
 
 app.post('/login', async (req, res) => {
-  try {
-    // IP and User-Agent are automatically detected!
-    const result = await loginllama.check(req.body.email);
-
-    if (result.status === 'error' || result.risk_score > 5) {
-      console.log('Suspicious login blocked:', result.codes);
-      return res.status(403).json({ error: 'Login blocked' });
-    }
-
-    // Continue with login...
-    res.json({ success: true });
-  } catch (error) {
-    console.error('LoginLlama error:', error);
-    // Fail open on errors
-    res.json({ success: true });
+  const user = await verifyPassword(req.body.email, req.body.password);
+  if (!user) {
+    return res.status(401).json({ error: 'Invalid credentials' });
   }
+
+  // IP and User-Agent are automatically detected!
+  // check() fails open on outages, so there is no try/catch to write.
+  const result = await loginllama.check(req.body.email);
+
+  if (result.status === 'error' || result.risk_score > 5) {
+    console.log('Suspicious login blocked:', result.codes);
+    return res.status(403).json({ error: 'Login blocked' });
+  }
+
+  // Continue with login...
+  res.json({ success: true });
 });
 ```
 
