@@ -47,6 +47,20 @@ describe("Api.post when LoginLlama cannot answer", () => {
   });
 });
 
+it("fails closed when configured to, on the same outage", async () => {
+  const closedApi = new Api(
+    { "X-API-KEY": "key" },
+    "https://api.test/v1",
+    "closed"
+  );
+  global.fetch = jest.fn().mockRejectedValue(new TypeError("fetch failed"));
+
+  await expect(closedApi.post("/login/check")).resolves.toMatchObject({
+    status: "unavailable",
+    risk_score: 10,
+  });
+});
+
 it("still returns the API's own error body", async () => {
   global.fetch = jest.fn().mockResolvedValue(
     new Response(

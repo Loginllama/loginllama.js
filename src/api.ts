@@ -3,21 +3,19 @@ import { JsonApiResponse, LoginCheckResponse, transformApiResponse } from "./typ
 // Long enough for a normal check, short enough not to hold up a login.
 const TIMEOUT_MS = 2000;
 
-function unavailable(message: string): LoginCheckResponse {
-  return {
-    status: "unavailable",
-    message,
-    codes: [],
-    risk_score: 0,
-    environment: "unknown",
-  };
-}
-
 export default class Api {
   headers: Headers;
   baseUrl: string;
+  private onUnavailable: "open" | "closed";
 
-  constructor(defaultHeaders: { [key: string]: string }, url: string) {
+  // onUnavailable defaults to "open": most teams would rather let a login
+  // through during a LoginLlama outage than lock everyone out over it. Pass
+  // "closed" if a blocked login matters more to you than an available one.
+  constructor(
+    defaultHeaders: { [key: string]: string },
+    url: string,
+    onUnavailable: "open" | "closed" = "open"
+  ) {
     this.headers = new Headers({
       "X-LOGINLLAMA-SOURCE": "node-sdk",
       "X-LOGINLLAMA-VERSION": "2",
@@ -25,6 +23,20 @@ export default class Api {
       ...defaultHeaders,
     });
     this.baseUrl = url;
+    this.onUnavailable = onUnavailable;
+  }
+
+  private unavailable(message: string): LoginCheckResponse {
+    const failingClosed = this.onUnavailable === "closed";
+    return {
+      status: "unavailable",
+      message,
+      codes: [],
+      // 0 lets the login through on the usual risk_score > 5 check; 10
+      // (max) makes a "closed" integration block it the same way.
+      risk_score: failingClosed ? 10 : 0,
+      environment: "unknown",
+    };
   }
 
   public async get(url: string): Promise<unknown> {
@@ -38,8 +50,9 @@ export default class Api {
     return response.json();
   }
 
-  // Fails open: when LoginLlama cannot answer, the result says so with a
-  // risk score of 0 rather than rejecting, so an outage never blocks a login.
+  // What a connection failure or timeout resolves to is controlled by
+  // onUnavailable (see the constructor); it never rejects, so an outage
+  // can't throw an unhandled error into a login flow either way.
   public async post(url: string, params = {}): Promise<LoginCheckResponse> {
     let response: Response;
     let json: JsonApiResponse;
@@ -52,13 +65,13 @@ export default class Api {
       });
       json = (await response.json()) as JsonApiResponse;
     } catch (error) {
-      return unavailable(error instanceof Error ? error.message : String(error));
+      return this.unavailable(error instanceof Error ? error.message : String(error));
     }
 
     // An error body from the API is a real answer, such as a bad key or an
     // exhausted quota. Anything else that is not OK is an outage.
     if (!response.ok && !json.errors) {
-      return unavailable(`${response.status}: ${response.statusText}`);
+      return this.unavailable(`${response.status}: ${response.statusText}`);
     }
 
     // Transform JSON:API format to the documented flat format

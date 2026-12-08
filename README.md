@@ -166,6 +166,7 @@ Create a new LoginLlama client.
 **Options:**
 - `apiKey` (optional): Your API key. Defaults to `LOGINLLAMA_API_KEY` environment variable
 - `baseUrl` (optional): Custom API endpoint for testing
+- `onUnavailable` (optional): `'open'` (default) or `'closed'` — what `check()` resolves to when LoginLlama can't be reached. See "Outages fail open" below
 
 ```typescript
 const loginllama = new LoginLlama({
@@ -314,11 +315,18 @@ try {
 }
 ```
 
-**Outages fail open.** If LoginLlama cannot be reached within 2 seconds, or
-answers with a server error, `check()` resolves with `status: 'unavailable'` and
-`risk_score: 0` instead of throwing. Code that branches on `risk_score`, or on
-`status === 'error'`, lets the login through, so an outage never blocks a real
-user. Log the `unavailable` status if you want to know when it happens.
+**Outages fail open by default.** If LoginLlama cannot be reached within 2
+seconds, or answers with a server error, `check()` resolves with
+`status: 'unavailable'` and `risk_score: 0` instead of throwing. Code that
+branches on `risk_score`, or on `status === 'error'`, lets the login through,
+so an outage on our end never blocks a real user. Log the `unavailable`
+status if you want to know when it happens.
+
+If a false block is safer for your users than a false pass, pass
+`onUnavailable: 'closed'` to the constructor: the same outage then resolves
+with `risk_score: 10` instead, so a typical risk-score check blocks the
+login. Most teams should leave this on `'open'` — it's what makes an
+integration with us survive our outages rather than inherit them.
 
 ## IP Detection
 
