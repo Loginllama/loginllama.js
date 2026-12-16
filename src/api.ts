@@ -9,6 +9,7 @@ function unavailable(message: string): LoginCheckResponse {
     message,
     codes: [],
     risk_score: 0,
+    recommended_action: "allow",
     environment: "unknown",
   };
 }

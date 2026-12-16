@@ -25,6 +25,20 @@ export enum LoginCheckStatus {
   AFTER_FAILURE_BURST = "after_failure_burst",
   IP_PASSWORD_SPRAYING = "ip_password_spraying",
   PRIVILEGED_ACCOUNT = "privileged_account",
+  TIMEZONE_MISMATCH = "timezone_mismatch",
+}
+
+/**
+ * What to do with a login: `allow` for a score of 0 to 5, `step_up` (ask for
+ * a second factor, or an emailed code) for 6 and 7, `deny` for 8 and up.
+ */
+export type RecommendedAction = "allow" | "step_up" | "deny";
+
+/** The same ladder the API uses, for an API too old to send the action. */
+export function actionForScore(score: number): RecommendedAction {
+  if (score >= 8) return "deny";
+  if (score >= 6) return "step_up";
+  return "allow";
 }
 
 /**
@@ -43,6 +57,7 @@ export interface JsonApiResponse {
       status: "pass" | "fail";
       risk_score: number;
       risk_codes: string[];
+      recommended_action?: RecommendedAction;
       unrecognized_device: boolean;
       authentication_outcome: AuthenticationOutcome;
       message: string;
@@ -78,6 +93,12 @@ export interface LoginCheckResponse {
   codes: LoginCheckStatus[];
   /** Risk score from 0-10. Scores above 5 typically indicate suspicious activity */
   risk_score: number;
+  /**
+   * What to do with the login: `allow`, `step_up` or `deny`. `allow` when
+   * LoginLlama couldn't be reached. Absent on an API error such as a bad key:
+   * then `error` says why, and it should reach your error handler.
+   */
+  recommended_action?: RecommendedAction;
   /** API environment (production or staging) */
   environment: "production" | "staging" | string;
   /** Whether an unrecognized device was detected */
@@ -125,6 +146,25 @@ export interface CheckOptions {
    */
   privileged?: boolean;
 
+  /**
+   * Your session's id. Hashed with SHA-256 before it is sent, so later events
+   * in the same session can be joined to this login.
+   */
+  sessionId?: string;
+
+  /**
+   * What `collectClientContext()` from `loginllama/browser` produced: pass the
+   * form field here if you send it in the body. Read automatically from the
+   * `X-LoginLlama-Client` header when you pass `request`.
+   */
+  clientContext?: string | { device_id?: string; timezone?: string };
+
+  /** A device id you already have, such as a mobile app install id. */
+  deviceId?: string;
+
+  /** The browser's IANA time zone, if you collect it yourself. */
+  timezone?: string;
+
   /** Express/Next.js request object for automatic extraction */
   request?: unknown;
 }
@@ -157,6 +197,8 @@ export function transformApiResponse(
       message: attrs.message,
       codes: attrs.risk_codes.map((code) => code as LoginCheckStatus),
       risk_score: attrs.risk_score,
+      recommended_action:
+        attrs.recommended_action ?? actionForScore(attrs.risk_score),
       environment: jsonApi.meta?.environment || "production",
       unrecognized_device: attrs.unrecognized_device,
       authentication_outcome: attrs.authentication_outcome,

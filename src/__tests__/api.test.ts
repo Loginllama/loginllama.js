@@ -60,3 +60,48 @@ it("still returns the API's own error body", async () => {
     error: "quota_exceeded",
   });
 });
+
+describe("recommended_action", () => {
+  const answer = (attributes: Record<string, unknown>) =>
+    jest.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: {
+            type: "login_check",
+            attributes: {
+              status: "pass",
+              risk_score: 2,
+              risk_codes: [],
+              unrecognized_device: false,
+              authentication_outcome: "success",
+              message: "ok",
+              ...attributes,
+            },
+          },
+          meta: { environment: "production", email_sent: false },
+        }),
+        { status: 200 }
+      )
+    );
+
+  it("passes on the API's action", async () => {
+    global.fetch = answer({ recommended_action: "step_up", risk_score: 6 });
+    await expect(api.post("/login/check")).resolves.toMatchObject({
+      recommended_action: "step_up",
+    });
+  });
+
+  it("works it out from the score when the API is older", async () => {
+    global.fetch = answer({ risk_score: 8 });
+    await expect(api.post("/login/check")).resolves.toMatchObject({
+      recommended_action: "deny",
+    });
+  });
+
+  it("allows when LoginLlama cannot be reached", async () => {
+    global.fetch = jest.fn().mockRejectedValue(new TypeError("fetch failed"));
+    await expect(api.post("/login/check")).resolves.toMatchObject({
+      recommended_action: "allow",
+    });
+  });
+});
