@@ -20,9 +20,9 @@
   },
   "repository": {
     "type": "git",
-    "url": "git://github.com/joshghent/loginllama.js.git"
+    "url": "git+https://github.com/Loginllama/loginllama.js.git"
   },
-  "bugs": "https://github.com/joshghent/loginllama.js/issues",
+  "bugs": "https://github.com/Loginllama/loginllama.js/issues",
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
