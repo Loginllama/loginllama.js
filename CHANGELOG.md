@@ -1,5 +1,21 @@
 # Changelog
 
+## [4.0.0](https://github.com/Loginllama/loginllama.js/compare/loginllama-v3.2.1...loginllama-v4.0.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* verifyWebhookSignature(payload, signature, secret) now needs a fourth argument, the X-LoginLlama-Timestamp header, and returns false without it.
+
+### Features
+
+* recommended action, browser device context, timestamped webhooks ([#228](https://github.com/Loginllama/loginllama.js/issues/228)) ([8953130](https://github.com/Loginllama/loginllama.js/commit/895313070b975d1904229e835579b27849d8bbf1))
+
+
+### Bug Fixes
+
+* **deps:** override cross-spawn, glob and minimatch to patched versions ([#232](https://github.com/Loginllama/loginllama.js/issues/232)) ([40444dd](https://github.com/Loginllama/loginllama.js/commit/40444dd02aac34e946b650ff8449482e7a9f6e30))
+
 ## [3.2.1](https://github.com/Loginllama/loginllama.js/compare/loginllama-v3.2.0...loginllama-v3.2.1) (2026-11-30)
 
 
