@@ -1,4 +1,8 @@
-import { JsonApiResponse, LoginCheckResponse, transformApiResponse } from "./types";
+import {
+  JsonApiResponse,
+  LoginCheckResponse,
+  transformApiResponse,
+} from "./types";
 
 // Long enough for a normal check, short enough not to hold up a login.
 const TIMEOUT_MS = 2000;
@@ -53,7 +57,9 @@ export default class Api {
       });
       json = (await response.json()) as JsonApiResponse;
     } catch (error) {
-      return unavailable(error instanceof Error ? error.message : String(error));
+      return unavailable(
+        error instanceof Error ? error.message : String(error),
+      );
     }
 
     // An error body from the API is a real answer, such as a bad key or an

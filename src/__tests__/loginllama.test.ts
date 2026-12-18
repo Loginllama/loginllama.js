@@ -108,7 +108,7 @@ describe("LoginLlama", () => {
     await expect(
       loginLlama.check("validUser", {
         userAgent: "Mozilla/5.0",
-      })
+      }),
     ).rejects.toThrow("IP address could not be detected");
   });
 
@@ -116,7 +116,7 @@ describe("LoginLlama", () => {
     await expect(
       loginLlama.check("validUser", {
         ipAddress: "192.168.1.1",
-      })
+      }),
     ).rejects.toThrow("User-Agent could not be detected");
   });
 
@@ -125,7 +125,7 @@ describe("LoginLlama", () => {
       loginLlama.check("", {
         ipAddress: "192.168.1.1",
         userAgent: "Mozilla/5.0",
-      })
+      }),
     ).rejects.toThrow("identityKey is required");
   });
 
@@ -204,7 +204,7 @@ describe("LoginLlama", () => {
       expect(
         verifyWebhookSignature(payload, sign(timestamp), secret, timestamp, {
           now,
-        })
+        }),
       ).toBe(true);
     });
 
@@ -213,24 +213,26 @@ describe("LoginLlama", () => {
       expect(
         verifyWebhookSignature(payload, sign(timestamp), secret, timestamp, {
           now,
-        })
+        }),
       ).toBe(false);
     });
 
     it("refuses a changed body, a wrong secret or a missing timestamp", () => {
       const timestamp = String(now);
       expect(
-        verifyWebhookSignature("{}", sign(timestamp), secret, timestamp, { now })
+        verifyWebhookSignature("{}", sign(timestamp), secret, timestamp, {
+          now,
+        }),
       ).toBe(false);
       expect(
         verifyWebhookSignature(payload, sign(timestamp), "wrong", timestamp, {
           now,
-        })
+        }),
       ).toBe(false);
       expect(
         verifyWebhookSignature(payload, sign(timestamp), secret, undefined, {
           now,
-        })
+        }),
       ).toBe(false);
     });
   });

@@ -3,13 +3,13 @@ import { parseClientContext, readClientContext } from "../client-context";
 describe("parseClientContext", () => {
   it("reads the JSON the browser helper sends", () => {
     expect(
-      parseClientContext('{"device_id":"tm_abc","timezone":"Europe/London"}')
+      parseClientContext('{"device_id":"tm_abc","timezone":"Europe/London"}'),
     ).toEqual({ device_id: "tm_abc", timezone: "Europe/London" });
   });
 
   it("drops a time zone the API would refuse, instead of failing the check", () => {
     expect(
-      parseClientContext('{"device_id":"tm_abc","timezone":"Not/AZone"}')
+      parseClientContext('{"device_id":"tm_abc","timezone":"Not/AZone"}'),
     ).toEqual({ device_id: "tm_abc" });
   });
 

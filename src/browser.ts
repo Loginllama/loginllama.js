@@ -25,7 +25,7 @@ export interface CollectOptions {
  * wait on it.
  */
 export async function collectClientContext(
-  options: CollectOptions = {}
+  options: CollectOptions = {},
 ): Promise<string> {
   const context: { device_id?: string; timezone?: string } = {};
 
