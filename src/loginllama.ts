@@ -53,7 +53,7 @@ export function verifyWebhookSignature(
   {
     toleranceSeconds = WEBHOOK_TOLERANCE_SECONDS,
     now = Math.floor(Date.now() / 1000),
-  }: { toleranceSeconds?: number; now?: number } = {}
+  }: { toleranceSeconds?: number; now?: number } = {},
 ): boolean {
   if (!signature || !secret || !timestamp || !/^\d+$/.test(timestamp)) {
     return false;
@@ -104,7 +104,7 @@ export class LoginLlama {
       {
         "X-API-KEY": this.token,
       },
-      baseUrl || API_ENDPOINT
+      baseUrl || API_ENDPOINT,
     );
   }
 
@@ -146,7 +146,7 @@ export class LoginLlama {
    */
   public async check(
     identityKey: string,
-    options: CheckOptions = {}
+    options: CheckOptions = {},
   ): Promise<LoginCheckResponse> {
     if (!identityKey) {
       throw new Error("identityKey is required");
@@ -186,12 +186,12 @@ export class LoginLlama {
     // Validation
     if (!ipAddress) {
       throw new Error(
-        "IP address could not be detected. Pass { ipAddress } or { request } explicitly, or use the middleware() function."
+        "IP address could not be detected. Pass { ipAddress } or { request } explicitly, or use the middleware() function.",
       );
     }
     if (!userAgent) {
       throw new Error(
-        "User-Agent could not be detected. Pass { userAgent } or { request } explicitly, or use the middleware() function."
+        "User-Agent could not be detected. Pass { userAgent } or { request } explicitly, or use the middleware() function.",
       );
     }
 
@@ -245,7 +245,7 @@ export class LoginLlama {
    */
   public async reportSuccess(
     identityKey: string,
-    options: Omit<CheckOptions, "authenticationOutcome"> = {}
+    options: Omit<CheckOptions, "authenticationOutcome"> = {},
   ): Promise<LoginCheckResponse> {
     return this.check(identityKey, {
       ...options,
@@ -272,7 +272,7 @@ export class LoginLlama {
    */
   public async reportFailure(
     identityKey: string,
-    options: Omit<CheckOptions, "authenticationOutcome"> = {}
+    options: Omit<CheckOptions, "authenticationOutcome"> = {},
   ): Promise<LoginCheckResponse> {
     return this.check(identityKey, {
       ...options,

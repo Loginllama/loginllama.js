@@ -120,7 +120,8 @@ export class IPExtractor {
     if (request?.socket?.remoteAddress) return request.socket.remoteAddress;
 
     // Express: req.connection.remoteAddress (deprecated but still used)
-    if (request?.connection?.remoteAddress) return request.connection.remoteAddress;
+    if (request?.connection?.remoteAddress)
+      return request.connection.remoteAddress;
 
     // Next.js: req.ip
     if (request?.ip) return request.ip;

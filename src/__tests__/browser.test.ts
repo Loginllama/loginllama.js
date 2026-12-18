@@ -19,7 +19,9 @@ describe("collectClientContext", () => {
   });
 
   it("uses a device id it is given instead of fingerprinting", async () => {
-    const context = JSON.parse(await collectClientContext({ deviceId: "app_1" }));
+    const context = JSON.parse(
+      await collectClientContext({ deviceId: "app_1" }),
+    );
     expect(context.device_id).toBe("app_1");
   });
 });

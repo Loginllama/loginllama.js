@@ -174,7 +174,7 @@ export interface CheckOptions {
  * @internal
  */
 export function transformApiResponse(
-  jsonApi: JsonApiResponse
+  jsonApi: JsonApiResponse,
 ): LoginCheckResponse {
   // Handle error responses
   if (jsonApi.errors && jsonApi.errors.length > 0) {

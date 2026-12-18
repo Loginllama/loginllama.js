@@ -36,9 +36,9 @@ describe("Api.post when LoginLlama cannot answer", () => {
       (_url: string, init: RequestInit) =>
         new Promise((_resolve, reject) => {
           init.signal!.addEventListener("abort", () =>
-            reject(init.signal!.reason)
+            reject(init.signal!.reason),
           );
-        })
+        }),
     ) as unknown as typeof fetch;
 
     await expect(api.post("/login/check")).resolves.toMatchObject({
@@ -50,9 +50,11 @@ describe("Api.post when LoginLlama cannot answer", () => {
 it("still returns the API's own error body", async () => {
   global.fetch = jest.fn().mockResolvedValue(
     new Response(
-      JSON.stringify({ errors: [{ code: "quota_exceeded", title: "Quota" }] }),
-      { status: 402 }
-    )
+      JSON.stringify({
+        errors: [{ code: "quota_exceeded", title: "Quota" }],
+      }),
+      { status: 402 },
+    ),
   );
 
   await expect(api.post("/login/check")).resolves.toMatchObject({
@@ -80,8 +82,8 @@ describe("recommended_action", () => {
           },
           meta: { environment: "production", email_sent: false },
         }),
-        { status: 200 }
-      )
+        { status: 200 },
+      ),
     );
 
   it("passes on the API's action", async () => {
