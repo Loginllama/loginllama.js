@@ -4,5 +4,12 @@
   },
   "testRegex": "(/__tests__/.*|(\\.|/)(test|spec))\\.tsx?$",
   "moduleFileExtensions": ["ts", "tsx", "js", "jsx", "json", "node"],
-  "modulePathIgnorePatterns": ["<rootDir>/lib/"]
+  "modulePathIgnorePatterns": ["<rootDir>/lib/"],
+  "collectCoverageFrom": ["src/**/*.ts", "!src/__tests__/**"],
+  "coverageReporters": ["text", "json-summary"],
+  "coverageThreshold": {
+    "global": {
+      "lines": 75
+    }
+  }
 }
