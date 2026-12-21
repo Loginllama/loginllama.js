@@ -1,4 +1,8 @@
-import { JsonApiResponse, LoginCheckResponse, transformApiResponse } from "./types";
+import {
+  JsonApiResponse,
+  LoginCheckResponse,
+  transformApiResponse,
+} from "./types";
 
 // Long enough for a normal check, short enough not to hold up a login.
 const TIMEOUT_MS = 2000;
@@ -14,7 +18,7 @@ export default class Api {
   constructor(
     defaultHeaders: { [key: string]: string },
     url: string,
-    onUnavailable: "open" | "closed" = "open"
+    onUnavailable: "open" | "closed" = "open",
   ) {
     this.headers = new Headers({
       "X-LOGINLLAMA-SOURCE": "node-sdk",
@@ -35,6 +39,7 @@ export default class Api {
       // 0 lets the login through on the usual risk_score > 5 check; 10
       // (max) makes a "closed" integration block it the same way.
       risk_score: failingClosed ? 10 : 0,
+      recommended_action: failingClosed ? "deny" : "allow",
       environment: "unknown",
     };
   }
@@ -65,7 +70,9 @@ export default class Api {
       });
       json = (await response.json()) as JsonApiResponse;
     } catch (error) {
-      return this.unavailable(error instanceof Error ? error.message : String(error));
+      return this.unavailable(
+        error instanceof Error ? error.message : String(error),
+      );
     }
 
     // An error body from the API is a real answer, such as a bad key or an

@@ -49,9 +49,7 @@ export class ContextDetector {
   /**
    * Detect which framework the request is from
    */
-  private static detectFramework(
-    request: any
-  ): RequestContext["framework"] {
+  private static detectFramework(request: any): RequestContext["framework"] {
     if (!request) return "unknown";
 
     // Express: has app._router

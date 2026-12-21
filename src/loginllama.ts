@@ -3,10 +3,17 @@ import crypto from "crypto";
 import { ContextDetector } from "./context-detector";
 import { IPExtractor } from "./ip-extractor";
 import {
+  ClientContext,
+  hashSessionId,
+  parseClientContext,
+  readClientContext,
+} from "./client-context";
+import {
   AuthenticationOutcome,
   CheckOptions,
   LoginCheckResponse,
   LoginCheckStatus,
+  RecommendedAction,
 } from "./types";
 
 const API_ENDPOINT =
@@ -16,29 +23,48 @@ const API_ENDPOINT =
 export {
   AuthenticationOutcome,
   CheckOptions,
+  ClientContext,
   LoginCheckResponse,
   LoginCheckStatus,
+  RecommendedAction,
 };
 
+/** How old a webhook's timestamp may be before it is refused, in seconds. */
+export const WEBHOOK_TOLERANCE_SECONDS = 300;
+
 /**
- * Verify webhook signature using HMAC-SHA256
+ * Verify a webhook from LoginLlama.
  *
- * @param payload - Webhook payload (string or Buffer)
+ * The signature is HMAC-SHA256 of `<timestamp>.<raw body>`, from the
+ * `X-LoginLlama-Signature` and `X-LoginLlama-Timestamp` headers. A delivery
+ * more than five minutes old is refused, so a captured one can't be replayed.
+ *
+ * @param payload - The raw request body, exactly as received
  * @param signature - X-LoginLlama-Signature header value
- * @param secret - Webhook secret from LoginLlama dashboard
- * @returns true if signature is valid
+ * @param secret - Webhook secret from the LoginLlama dashboard
+ * @param timestamp - X-LoginLlama-Timestamp header value (Unix seconds)
+ * @returns true if the signature matches and the timestamp is fresh
  */
 export function verifyWebhookSignature(
   payload: string | Buffer,
   signature: string | undefined,
-  secret: string
+  secret: string,
+  timestamp: string | undefined,
+  {
+    toleranceSeconds = WEBHOOK_TOLERANCE_SECONDS,
+    now = Math.floor(Date.now() / 1000),
+  }: { toleranceSeconds?: number; now?: number } = {},
 ): boolean {
-  if (!signature || !secret) {
+  if (!signature || !secret || !timestamp || !/^\d+$/.test(timestamp)) {
+    return false;
+  }
+  if (Math.abs(now - Number(timestamp)) > toleranceSeconds) {
     return false;
   }
 
   const expectedSignature = crypto
     .createHmac("sha256", secret)
+    .update(`${timestamp}.`)
     .update(payload)
     .digest("hex");
 
@@ -91,7 +117,7 @@ export class LoginLlama {
         "X-API-KEY": this.token,
       },
       baseUrl || API_ENDPOINT,
-      onUnavailable
+      onUnavailable,
     );
   }
 
@@ -133,7 +159,7 @@ export class LoginLlama {
    */
   public async check(
     identityKey: string,
-    options: CheckOptions = {}
+    options: CheckOptions = {},
   ): Promise<LoginCheckResponse> {
     if (!identityKey) {
       throw new Error("identityKey is required");
@@ -173,14 +199,25 @@ export class LoginLlama {
     // Validation
     if (!ipAddress) {
       throw new Error(
-        "IP address could not be detected. Pass { ipAddress } or { request } explicitly, or use the middleware() function."
+        "IP address could not be detected. Pass { ipAddress } or { request } explicitly, or use the middleware() function.",
       );
     }
     if (!userAgent) {
       throw new Error(
-        "User-Agent could not be detected. Pass { userAgent } or { request } explicitly, or use the middleware() function."
+        "User-Agent could not be detected. Pass { userAgent } or { request } explicitly, or use the middleware() function.",
       );
     }
+
+    // The browser's half: a value passed in wins over the request header.
+    const fromRequest: ClientContext = options.request
+      ? readClientContext(options.request)
+      : readClientContext(ContextDetector.getContext()?.rawRequest);
+    const passedIn = parseClientContext(options.clientContext);
+    const explicit = parseClientContext({
+      device_id: options.deviceId,
+      timezone: options.timezone,
+    });
+    const client = { ...fromRequest, ...passedIn, ...explicit };
 
     // Make API call
     return this.api.post("/login/check", {
@@ -193,6 +230,11 @@ export class LoginLlama {
       user_time_of_day: options.userTimeOfDay,
       authentication_outcome: options.authenticationOutcome,
       privileged: options.privileged,
+      session_id: options.sessionId
+        ? hashSessionId(options.sessionId)
+        : undefined,
+      device_id: client.device_id,
+      timezone: client.timezone,
     });
   }
 
@@ -216,7 +258,7 @@ export class LoginLlama {
    */
   public async reportSuccess(
     identityKey: string,
-    options: Omit<CheckOptions, "authenticationOutcome"> = {}
+    options: Omit<CheckOptions, "authenticationOutcome"> = {},
   ): Promise<LoginCheckResponse> {
     return this.check(identityKey, {
       ...options,
@@ -243,7 +285,7 @@ export class LoginLlama {
    */
   public async reportFailure(
     identityKey: string,
-    options: Omit<CheckOptions, "authenticationOutcome"> = {}
+    options: Omit<CheckOptions, "authenticationOutcome"> = {},
   ): Promise<LoginCheckResponse> {
     return this.check(identityKey, {
       ...options,
