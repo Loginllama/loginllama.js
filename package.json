@@ -18,9 +18,10 @@
   },
   "scripts": {
     "build": "tsc",
-    "lint": "eslint src",
+    "lint": "oxlint --deny-warnings src && eslint src",
     "format:check": "prettier --check src",
-    "test": "jest"
+    "test": "jest",
+    "test:coverage": "jest --coverage"
   },
   "keywords": [
     "loginllama"
@@ -50,6 +51,7 @@
     "eslint-plugin-n": "^17.24.0",
     "eslint-plugin-promise": "^7.2.1",
     "jest": "^30.3.0",
+    "oxlint": "^1.98.0",
     "prettier": "^3.10.3",
     "ts-jest": "^29.4.14",
     "typescript": "^5.9.3"

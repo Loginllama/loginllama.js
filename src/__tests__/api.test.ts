@@ -107,3 +107,27 @@ describe("recommended_action", () => {
     });
   });
 });
+
+describe("Api.get", () => {
+  it("returns the JSON body when the response is ok", async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ a: 1 })));
+
+    await expect(api.get("/thing")).resolves.toEqual({ a: 1 });
+    expect(global.fetch).toHaveBeenCalledWith(
+      "https://api.test/v1/thing",
+      expect.objectContaining({ method: "GET" }),
+    );
+  });
+
+  it("throws '<status>: <statusText>' when the response is not ok", async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue(
+        new Response("", { status: 404, statusText: "Not Found" }),
+      );
+
+    await expect(api.get("/thing")).rejects.toThrow("404: Not Found");
+  });
+});
