@@ -237,3 +237,44 @@ describe("LoginLlama", () => {
     });
   });
 });
+
+describe("LoginLlama outcome reporting", () => {
+  let llama: LoginLlama;
+  beforeEach(() => {
+    llama = new LoginLlama({ apiKey: "mockToken" });
+  });
+  const client = { ipAddress: "1.2.3.4", userAgent: "Mozilla/5.0" };
+
+  it("reportSuccess sends a success outcome", async () => {
+    await llama.reportSuccess("validUser", client);
+    expect(lastPost()).toMatchObject({
+      identity_key: "validUser",
+      authentication_outcome: "success",
+    });
+  });
+
+  it("reportFailure sends a failed outcome", async () => {
+    await llama.reportFailure("validUser", client);
+    expect(lastPost()).toMatchObject({ authentication_outcome: "failed" });
+  });
+});
+
+describe("LoginLlama middleware", () => {
+  it("stores the request for a later check and calls next", async () => {
+    const llama = new LoginLlama({ apiKey: "mockToken" });
+    const next = jest.fn();
+
+    llama.middleware()(
+      { ip: "9.9.9.9", headers: { "user-agent": "Stored/1.0" } },
+      {},
+      next,
+    );
+    expect(next).toHaveBeenCalledTimes(1);
+
+    await llama.check("validUser");
+    expect(lastPost()).toMatchObject({
+      ip_address: "9.9.9.9",
+      user_agent: "Stored/1.0",
+    });
+  });
+});
