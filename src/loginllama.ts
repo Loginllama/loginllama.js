@@ -1,7 +1,7 @@
 import Api from "./api";
 import crypto from "crypto";
 import { ContextDetector } from "./context-detector";
-import { IPExtractor } from "./ip-extractor";
+import { IPExtractor, IpSource } from "./ip-extractor";
 import {
   ClientContext,
   hashSessionId,
@@ -27,6 +27,7 @@ export {
   LoginCheckResponse,
   LoginCheckStatus,
   RecommendedAction,
+  IpSource,
 };
 
 /** How old a webhook's timestamp may be before it is refused, in seconds. */
@@ -85,20 +86,26 @@ export function verifyWebhookSignature(
 export class LoginLlama {
   private api: Api;
   private token: string;
+  private ipSource?: IpSource;
 
   /**
    * Create a new LoginLlama client
    *
    * @param apiKey - API key (defaults to LOGINLLAMA_API_KEY env var)
    * @param baseUrl - Base URL for API (defaults to https://loginllama.app/api/v1)
+   * @param ipSource - Where the visitor IP comes from: "socket" (default),
+   *   "cloudflare", "vercel", "fly", { header } or { trustedProxies }
    */
   constructor({
     apiKey,
     baseUrl,
+    ipSource,
   }: {
     apiKey?: string;
     baseUrl?: string;
+    ipSource?: IpSource;
   } = {}) {
+    this.ipSource = ipSource;
     this.token = apiKey || String(process.env["LOGINLLAMA_API_KEY"] || "");
     this.api = new Api(
       {
@@ -167,7 +174,7 @@ export class LoginLlama {
     // Priority 2: Extract from explicit request
     if (options.request && (!ipAddress || !userAgent)) {
       if (!ipAddress) {
-        ipAddress = IPExtractor.extract(options.request);
+        ipAddress = IPExtractor.extract(options.request, this.ipSource);
       }
       if (!userAgent) {
         userAgent = this.extractUserAgent(options.request);
@@ -312,7 +319,7 @@ export class LoginLlama {
    */
   public middleware() {
     return (req: any, _res: any, next: any) => {
-      ContextDetector.setContext(req);
+      ContextDetector.setContext(req, this.ipSource);
       if (next) next();
     };
   }

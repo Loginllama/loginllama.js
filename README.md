@@ -5,7 +5,7 @@ Official Node.js/TypeScript SDK for [LoginLlama](https://loginllama.app) - AI-po
 ## Features
 
 - **Automatic Context Detection**: Auto-detects IP address and User-Agent from Express, Next.js, and other frameworks
-- **Multi-Source IP Extraction**: Supports X-Forwarded-For, CF-Connecting-IP, X-Real-IP, True-Client-IP with private IP filtering
+- **Configurable IP Source**: Socket address by default, or a trusted proxy header you choose with `ipSource`
 - **Middleware Support**: Drop-in middleware for Express and Next.js
 - **TypeScript**: Fully typed for excellent IDE support
 - **Webhook Verification**: Built-in HMAC signature verification
@@ -378,15 +378,20 @@ user. Log the `unavailable` status if you want to know when it happens.
 
 ## IP Detection
 
-The SDK automatically detects IP addresses from multiple sources with priority fallback:
+The SDK reads the visitor IP from the TCP connection by default (`req.ip`, `socket.remoteAddress`). Forwarding headers such as `X-Forwarded-For` are written by the visitor, so the SDK ignores them unless you say which one your proxy controls with `ipSource`:
 
-1. **X-Forwarded-For** - Parses chain, takes first public IP (filters private IPs)
-2. **CF-Connecting-IP** - Cloudflare real client IP
-3. **X-Real-IP** - nginx proxy header
-4. **True-Client-IP** - Akamai/Cloudflare header
-5. **Direct connection** - `socket.remoteAddress`, `req.connection.remoteAddress`
+```typescript
+new LoginLlama({ ipSource: 'cloudflare' }); // cf-connecting-ip
+new LoginLlama({ ipSource: 'vercel' }); // x-real-ip
+new LoginLlama({ ipSource: 'fly' }); // fly-client-ip
+new LoginLlama({ ipSource: { header: 'x-my-client-ip' } });
+new LoginLlama({ ipSource: { trustedProxies: 1 } }); // X-Forwarded-For, counted from the right
+```
 
-**Private IP Filtering:** Automatically filters `10.x.x.x`, `172.16-31.x.x`, `192.168.x.x`, `127.x.x.x`, `::1`, `fc00::/7`, `fe80::/10`
+- `socket` (default): the connection peer. Behind a proxy this is the proxy's address, which the API flags as a private network in `meta.warnings`.
+- `{ header }` and the named sources read one header. Use one only when your proxy overwrites it.
+- `{ trustedProxies: N }` takes the Nth entry from the right of `X-Forwarded-For`, so the entries a visitor typed on the left are never read.
+- Fetch API requests (Next.js, Hono, Auth.js) carry no socket address. Set `ipSource` or pass `ipAddress` explicitly.
 
 ## TypeScript Support
 
