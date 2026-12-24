@@ -100,10 +100,22 @@ export class LoginLlama {
     apiKey,
     baseUrl,
     ipSource,
+    onUnavailable,
   }: {
     apiKey?: string;
     baseUrl?: string;
     ipSource?: IpSource;
+    /**
+     * What a check() resolves to when LoginLlama can't be reached (timeout,
+     * DNS, connection refused, 5xx).
+     * - 'open' (default): risk_score 0, so the login goes ahead. An outage
+     *   on our end never locks your users out.
+     * - 'closed': risk_score 10 (max), so a typical `risk_score > 5` check
+     *   blocks the login instead. Pick this only if a false block is safer
+     *   for you than a false pass — status is 'unavailable' either way, so
+     *   you can also branch on that directly instead of using this flag.
+     */
+    onUnavailable?: "open" | "closed";
   } = {}) {
     this.ipSource = ipSource;
     this.token = apiKey || String(process.env["LOGINLLAMA_API_KEY"] || "");
@@ -112,6 +124,7 @@ export class LoginLlama {
         "X-API-KEY": this.token,
       },
       baseUrl || API_ENDPOINT,
+      onUnavailable,
     );
   }
 
