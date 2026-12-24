@@ -1,5 +1,21 @@
 # Changelog
 
+## [5.0.0](https://github.com/Loginllama/loginllama.js/compare/loginllama-v4.0.0...loginllama-v5.0.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* stop trusting the first X-Forwarded-For entry ([#242](https://github.com/Loginllama/loginllama.js/issues/242))
+
+### Features
+
+* **security:** opt-in fail-closed mode ([#238](https://github.com/Loginllama/loginllama.js/issues/238)) ([0eb9987](https://github.com/Loginllama/loginllama.js/commit/0eb9987d9a9a9b5a976bba38ef69d95cefa78ea0))
+
+
+### Bug Fixes
+
+* stop trusting the first X-Forwarded-For entry ([#242](https://github.com/Loginllama/loginllama.js/issues/242)) ([b74174e](https://github.com/Loginllama/loginllama.js/commit/b74174e1f9000a021befb651071db0e22836781a))
+
 ## [4.0.0](https://github.com/Loginllama/loginllama.js/compare/loginllama-v3.2.1...loginllama-v4.0.0) (2026-12-21)
 
 
