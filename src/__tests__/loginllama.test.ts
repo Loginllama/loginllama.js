@@ -151,7 +151,11 @@ describe("LoginLlama", () => {
       },
     });
 
-    const result = await loginLlama.check("validUser", { request: req });
+    const llama = new LoginLlama({
+      apiKey: "mockToken",
+      ipSource: { trustedProxies: 1 },
+    });
+    const result = await llama.check("validUser", { request: req });
 
     expect(result.status).toBe("success");
   });
@@ -166,7 +170,11 @@ describe("LoginLlama", () => {
       },
     });
 
-    await loginLlama.check("validUser", { request: req, sessionId: "sess_1" });
+    const llama = new LoginLlama({
+      apiKey: "mockToken",
+      ipSource: { trustedProxies: 1 },
+    });
+    await llama.check("validUser", { request: req, sessionId: "sess_1" });
 
     expect(lastPost()).toMatchObject({
       session_id: crypto.createHash("sha256").update("sess_1").digest("hex"),
@@ -276,5 +284,34 @@ describe("LoginLlama middleware", () => {
       ip_address: "9.9.9.9",
       user_agent: "Stored/1.0",
     });
+  });
+});
+
+describe("LoginLlama ipSource", () => {
+  it("scores the socket address, not a forged X-Forwarded-For", async () => {
+    const llama = new LoginLlama({ apiKey: "k" });
+    const req = {
+      headers: { "x-forwarded-for": "198.51.100.7", "user-agent": "UA" },
+      socket: { remoteAddress: "192.0.2.10" },
+    };
+
+    await llama.check("validUser", { request: req });
+
+    expect(lastPost().ip_address).toBe("192.0.2.10");
+  });
+
+  it("passes ipSource through the constructor", async () => {
+    const llama = new LoginLlama({ apiKey: "k", ipSource: "cloudflare" });
+    const req = {
+      headers: {
+        "x-forwarded-for": "198.51.100.7",
+        "cf-connecting-ip": "203.0.113.42",
+        "user-agent": "UA",
+      },
+    };
+
+    await llama.check("validUser", { request: req });
+
+    expect(lastPost().ip_address).toBe("203.0.113.42");
   });
 });
