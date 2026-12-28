@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "async_hooks";
-import { IPExtractor } from "./ip-extractor";
+import { IPExtractor, IpSource } from "./ip-extractor";
 
 // Global storage for request context
 const requestContext = new AsyncLocalStorage<RequestContext>();
@@ -20,9 +20,9 @@ export class ContextDetector {
    * Store request context for this async scope
    * @param request - Express/Next.js request object
    */
-  static setContext(request: any): void {
+  static setContext(request: any, ipSource?: IpSource): void {
     const context: RequestContext = {
-      ipAddress: IPExtractor.extract(request),
+      ipAddress: IPExtractor.extract(request, ipSource),
       userAgent: this.extractUserAgent(request),
       framework: this.detectFramework(request),
       rawRequest: request,
