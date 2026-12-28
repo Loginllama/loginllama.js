@@ -31,7 +31,7 @@ importers:
     dependencies:
       '@thumbmarkjs/thumbmarkjs':
         specifier: ^1.13.0
-        version: 1.13.0
+        version: 1.14.0
     devDependencies:
       '@types/express':
         specifier: ^5.0.6
@@ -689,8 +689,8 @@ packages:
   '@sinonjs/fake-timers@15.4.0':
     resolution: {integrity: sha512-DsG+8/LscQIQg68J6Ef3dv10u6nVyetYn923s3/sus5eaGfTo1of5WMZSLf0UJc9KDuKPilPH0UDJCjvNbDNCA==}
 
-  '@thumbmarkjs/thumbmarkjs@1.13.0':
-    resolution: {integrity: sha512-gToD1GTg/dIvWN+It9HUBfZF70Wm43r3Uyt0kjcK80NZ4CpgR7d5Ige/SPnhNlIIMJVaE0tXNv4atpdvm5KYmg==}
+  '@thumbmarkjs/thumbmarkjs@1.14.0':
+    resolution: {integrity: sha512-2KvJZ0tF6Aj3zhvedmKxp+tAzM+w2A1BGeG0wdT2Cdrdf+9MumCX5jNvW6rHgcqoyHV3Vg+vIJn4rwQOpjsc7w==}
 
   '@tybys/wasm-util@0.10.4':
     resolution: {integrity: sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A==}
@@ -3248,7 +3248,7 @@ snapshots:
     dependencies:
       '@sinonjs/commons': 3.0.1
 
-  '@thumbmarkjs/thumbmarkjs@1.13.0': {}
+  '@thumbmarkjs/thumbmarkjs@1.14.0': {}
 
   '@tybys/wasm-util@0.10.4':
     dependencies:
