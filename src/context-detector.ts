@@ -67,16 +67,16 @@ export class ContextDetector {
   private static extractUserAgent(request: any): string | undefined {
     if (!request) return undefined;
 
+    // Fetch Headers also pass the Express check below.
+    if (typeof request.headers?.get === "function") {
+      return request.headers.get("user-agent") || undefined;
+    }
+
     // Express: req.headers (object with lowercase keys)
     if (request?.headers) {
       const value =
         request.headers["user-agent"] || request.headers["User-Agent"];
       return typeof value === "string" ? value : value?.[0];
-    }
-
-    // Next.js: req.headers.get()
-    if (request?.headers?.get) {
-      return request.headers.get("user-agent") || undefined;
     }
 
     return undefined;

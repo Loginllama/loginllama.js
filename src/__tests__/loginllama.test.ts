@@ -3,6 +3,7 @@ import {
   LoginCheckStatus,
   verifyWebhookSignature,
 } from "../loginllama";
+import { ContextDetector } from "../context-detector";
 import type { Request } from "express";
 import crypto from "crypto";
 
@@ -268,6 +269,20 @@ describe("LoginLlama outcome reporting", () => {
 });
 
 describe("LoginLlama middleware", () => {
+  it.each(["user-agent", "User-Agent"])(
+    "stores %s from Fetch Headers for a later check",
+    async (name) => {
+      const llama = new LoginLlama({ apiKey: "mockToken" });
+      const headers = new Headers({ [name]: "Fetch/1.0" });
+
+      llama.middleware()({ ip: "9.9.9.9", headers }, null, jest.fn());
+
+      expect(ContextDetector.getContext()?.userAgent).toBe("Fetch/1.0");
+      await llama.check("validUser");
+      expect(lastPost().user_agent).toBe("Fetch/1.0");
+    },
+  );
+
   it("stores the request for a later check and calls next", async () => {
     const llama = new LoginLlama({ apiKey: "mockToken" });
     const next = jest.fn();
