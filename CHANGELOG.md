@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.1](https://github.com/Loginllama/loginllama.js/compare/loginllama-v5.0.0...loginllama-v5.0.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **package:** publish only the compiled library ([#246](https://github.com/Loginllama/loginllama.js/issues/246)) ([7f61650](https://github.com/Loginllama/loginllama.js/commit/7f61650a669851c2efe562500f6ec62030f4937b))
+
 ## [5.0.0](https://github.com/Loginllama/loginllama.js/compare/loginllama-v4.0.0...loginllama-v5.0.0) (2026-12-24)
 
 
