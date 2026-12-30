@@ -1,6 +1,6 @@
 {
   "name": "loginllama",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "description": "Loginllama API wrapper",
   "main": "lib/loginllama.js",
   "files": [
